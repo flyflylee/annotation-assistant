@@ -13,7 +13,7 @@ import {
   exportAsMarkdown,
   makeFilename,
 } from '../lib/markdown';
-import { getAllAnnotations, getAllPages } from '../lib/storage';
+import { getAllAnnotations, getAllPages, getAnnotations } from '../lib/storage';
 
 export default defineBackground(() => {
   // ============================================================
@@ -120,6 +120,23 @@ export default defineBackground(() => {
           ok: true,
           content: fmt === 'json' ? exportAsJSON(all) : exportAsMarkdown(all),
           filename: makeFilename('all', fmt === 'json' ? 'json' : 'md'),
+        });
+      })();
+      return true;
+    }
+
+    // 导出指定页面的标注
+    if (msg.action === 'exportPage') {
+      (async () => {
+        const list = await getAnnotations(msg.url);
+        if (list.length === 0) {
+          return sendResponse({ ok: false, error: '该页面没有标注' });
+        }
+        const fmt = msg.format || 'json';
+        sendResponse({
+          ok: true,
+          content: fmt === 'json' ? exportAsJSON(list) : exportAsMarkdown(list),
+          filename: makeFilename(list[0].title || 'page', fmt === 'json' ? 'json' : 'md'),
         });
       })();
       return true;

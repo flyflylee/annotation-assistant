@@ -19,6 +19,7 @@
   "devDependencies": {
     "@playwright/test": "^1.62.1",
     "@testing-library/preact": "^3.2.4",
+    "@types/node": "^26.1.2",
     "jsdom": "^30.0.1",
     "typescript": "^5.9.3",
     "vitest": "^4.1.10",

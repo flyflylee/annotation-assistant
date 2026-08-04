@@ -77,6 +77,11 @@ export function Popup() {
   async function handleClearPage(url: string) {
     askConfirm('确定删除该页面的所有标注？', async () => {
       await browser.runtime.sendMessage({ action: 'clearPage', url });
+      // 如果删的是当前页,通知 content script 移除页面上的高亮 DOM
+      // (否则 storage 删了但 DOM 还在,刷新才消失)
+      if (tab?.url === url && tab.id) {
+        try { await browser.tabs.sendMessage(tab.id, { action: 'clearAllOnPage' }); } catch {}
+      }
       setPages(pages.filter(p => p.url !== url));
       showToast('已删除');
     });

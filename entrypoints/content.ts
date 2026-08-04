@@ -176,6 +176,7 @@ export default defineContentScript({
           showToast('请先用鼠标选中文本');
         }
       } else if (msg.action === 'clearAllOnPage') {
+        // 清 DOM + 清 store(侧边栏等 signal 驱动的 UI 跟着更新)
         document.querySelectorAll('mark.wa-highlight').forEach((mark) => {
           const parent = mark.parentNode;
           if (!parent) return;
@@ -183,6 +184,7 @@ export default defineContentScript({
           parent.removeChild(mark);
           parent.normalize();
         });
+        annotationsStore.value = [];
         sendResponse({ ok: true });
       } else if (msg.action === 'ping') {
         sendResponse({ ok: true, url: location.href });

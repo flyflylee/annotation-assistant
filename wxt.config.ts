@@ -13,4 +13,20 @@ export default defineConfig({
       matches: ['<all_urls>'],
     }],
   },
+  // Dev 模式下 WXT 会从 manifest 移除 content_scripts,改由 background 动态注册
+  // (为实现文件级热重载)。但 Chrome 126+ 后 service worker 可能在注册前挂起,
+  // 导致 content script 永不注入。这里强行把 content_scripts 写回 dev manifest,
+  // 走 Chrome 原生静态注入,绕过动态注册。
+  // 参考: https://dev.to/toyama0919/chrome-126-broke-my-wxt-extension-dev-setup
+  hooks: {
+    'build:manifestGenerated': (wxt, manifest) => {
+      if (wxt.config.command === 'serve' && !manifest.content_scripts?.length) {
+        manifest.content_scripts = [{
+          matches: ['<all_urls>'],
+          run_at: 'document_idle',
+          js: ['content-scripts/content.js'],
+        }];
+      }
+    },
+  },
 });

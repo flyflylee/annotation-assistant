@@ -14,13 +14,38 @@
 
 ## 📦 安装方法
 
-### Chrome / Edge 浏览器
+### 从源码构建（开发者）
 
-1. 打开浏览器，地址栏输入 `chrome://extensions`（Edge 用户输入 `edge://extensions`）
-2. 打开右上角的 **「开发者模式」** 开关
-3. 点击 **「加载已解压的扩展程序」**
-4. 选择本插件文件夹 `web-annotator`（包含 `manifest.json` 的目录）
-5. 安装完成后，浏览器工具栏会出现插件图标
+```bash
+npm install      # 安装依赖
+npm run build    # 构建到 .output/chrome-mv3/
+```
+
+### Chrome / Edge 浏览器加载
+
+1. 先按上面步骤构建，产物目录为 `.output/chrome-mv3/`（包含 WXT 生成的 `manifest.json`）
+2. 打开浏览器，地址栏输入 `chrome://extensions`（Edge 用户输入 `edge://extensions`）
+3. 打开右上角的 **「开发者模式」** 开关
+4. 点击 **「加载已解压的扩展程序」**
+5. 选择 **`.output/chrome-mv3/`** 目录（不是仓库根目录）
+6. 安装完成后，浏览器工具栏会出现插件图标
+
+## 🛠 开发（Development）
+
+本项目基于 [WXT](https://wxt.dev)（Vite 内核）+ TypeScript + Preact + Signals 构建。
+
+```bash
+npm install          # 安装依赖
+npm run dev          # WXT 开发模式（HMR，自动打开带扩展的浏览器）
+npm run build        # 生产构建到 .output/chrome-mv3/
+npm run zip          # 打包为 Web Store 上传 zip
+npm run test         # vitest 单元测试（watch 模式）
+npm run test:run     # vitest 单元测试（单次运行）
+npm run test:e2e     # playwright E2E（需先 npm run build）
+npm run typecheck    # TypeScript 类型检查
+```
+
+> 架构与约定详见 [`AGENTS.md`](./AGENTS.md)。MV3 manifest 由 WXT 从 `wxt.config.ts` + `entrypoints/` 自动生成，**不要手写根目录 `manifest.json`**。
 
 ## 📖 使用方法
 
@@ -56,17 +81,30 @@
 
 ```
 web-annotator/
-├── manifest.json          # 插件配置（Manifest V3）
-├── background.js          # Service Worker（消息中枢、导出、下载）
-├── content/
-│   ├── content.js         # 内容脚本（高亮、工具栏、气泡、菜单）
-│   └── content.css        # 内容样式
-├── popup/
-│   ├── popup.html         # 管理面板
-│   ├── popup.js           # 面板逻辑
-│   └── popup.css          # 面板样式
-├── icons/                 # 16/32/48/128px 图标
-└── README.md             # 本文件
+├── wxt.config.ts              # WXT 配置（生成 manifest：权限、web_accessible_resources）
+├── entrypoints/               # WXT 入口（三个运行时上下文）
+│   ├── background.ts          # Service Worker（消息中枢、导出、下载、懒注入）
+│   ├── content.ts             # 内容脚本入口（挂载 Shadow DOM、还原高亮、路由消息）
+│   └── popup/                 # Popup 管理面板（index.html / main.tsx / Popup.tsx / popup.css）
+├── content/                   # 内容脚本运行时逻辑
+│   ├── host.tsx               # Shadow DOM + Preact 主机（连接组件与 stores）
+│   ├── highlight-dom.ts       # 宿主页 DOM 中的 <mark> 高亮（应用/还原/闪烁）
+│   └── content.css            # 宿主页高亮样式（light DOM，非 Shadow DOM）
+├── lib/                       # 纯逻辑（无浏览器副作用，可单测）
+│   ├── types.ts               # 类型与常量单源：TAGS / STORAGE_PREFIX / MAX_NOTE_LEN / Annotation
+│   ├── storage.ts             # chrome.storage.local 读写
+│   ├── annotation.ts          # 标注对象构造
+│   ├── markdown.ts            # JSON / Markdown 导出格式化
+│   ├── xpath.ts               # XPath 计算（高亮位置还原）
+│   └── geometry.ts            # 浮层定位几何
+├── stores/                    # @preact/signals 响应式状态
+│   ├── annotations.ts         # 标注列表 + 当前选区
+│   └── ui.ts                  # 各浮层显隐标志
+├── components/                # Preact 展示组件（Toolbar/Bubble/ContextMenu/Sidebar 等）
+├── styles/                    # 设计令牌（tokens.css）与 reset.css
+├── public/icons/              # 16/32/48/128px 图标（WXT 静态资源根）
+├── test/                      # 单元测试（unit/）+ E2E（e2e/）+ 辅助（helpers/）
+└── README.md                  # 本文件
 ```
 
 ## 🎨 标签体系
@@ -150,10 +188,14 @@ _2026-07-31 11:30_
 ## 🛠 技术栈
 
 - Chrome Extension Manifest V3
-- 原生 JavaScript（无第三方依赖）
+- WXT（Vite 内核）构建系统 + 开发服务器（HMR）
+- TypeScript（类型安全）
+- Preact + @preact/signals（UI 组件 + 响应式状态）
+- Shadow DOM（浮层 UI 隔离）+ light DOM（高亮 `<mark>`）
 - chrome.storage.local 本地存储
 - DOM Range API 精确选区定位
 - XPath 路径用于高亮位置还原
+- vitest（单元测试）+ playwright（E2E 测试）
 
 ## 📝 版本历史
 

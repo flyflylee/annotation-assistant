@@ -11,7 +11,7 @@
 *.swo
 *~
 
-# 依赖（本项目无构建步骤，但保留以防未来引入）
+# 依赖
 node_modules/
 
 # 构建产物 / 打包文件
@@ -30,3 +30,9 @@ yarn-error.log*
 # 环境变量
 .env
 .env.local
+
+# WXT / 构建产物
+.output/
+.wxt/
+playwright-report/
+test-results/

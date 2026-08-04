@@ -1,5 +1,8 @@
 /* ============================================
    网页标注助手 - Popup 样式
+   迁移自 popup/popup.css, 并补充 Button 组件
+   (wa-btn*) 与 Toast 组件 (wa-toast*) 所需样式,
+   因 popup 是独立 HTML 页, 不复用 content.css。
    ============================================ */
 
 * {
@@ -15,6 +18,10 @@ body {
   font-size: 13px;
   color: #1f2937;
   background: #f9fafb;
+}
+
+.popup {
+  width: 320px;
 }
 
 /* 头部 */
@@ -72,6 +79,7 @@ body {
   justify-content: space-between;
 }
 
+.badge,
 .page-count-badge {
   background: #4a6cf7;
   color: #fff;
@@ -147,6 +155,7 @@ body {
   border-radius: 6px;
   padding: 2px;
   flex: 1;
+  margin-bottom: 10px;
 }
 
 .format-btn {
@@ -169,7 +178,7 @@ body {
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
 }
 
-/* 按钮 */
+/* 按钮 (遗留 .btn*, 兼容任何遗留标记) */
 .action-row {
   display: flex;
   gap: 8px;
@@ -225,6 +234,67 @@ body {
   border-color: #fca5a5;
 }
 
+/* ============================================
+   Button 组件类 (wa-btn*)
+   Button.tsx 渲染 .wa-btn / .wa-btn-block / .wa-btn-danger;
+   popup 独立页不加载 content.css, 故在此本地补齐。
+   ============================================ */
+.wa-btn {
+  flex: 1;
+  border: 1px solid #d8dce3;
+  background: #fff;
+  color: #4b5563;
+  padding: 7px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  font-family: inherit;
+  white-space: nowrap;
+}
+
+.wa-btn:hover {
+  background: #f3f4f6;
+}
+
+.wa-btn:active {
+  transform: scale(0.98);
+}
+
+.wa-btn-block {
+  width: 100%;
+  display: block;
+  flex: none;
+}
+
+.wa-btn-primary {
+  background: #4a6cf7;
+  border-color: #4a6cf7;
+  color: #fff;
+}
+
+.wa-btn-primary:hover {
+  background: #3b5ae0;
+}
+
+.wa-btn-danger {
+  color: #dc2626;
+  border-color: #fecaca;
+}
+
+.wa-btn-danger:hover {
+  background: #fef2f2;
+}
+
+.wa-btn-ghost {
+  background: transparent;
+  border-color: transparent;
+}
+
+.wa-btn-ghost:hover {
+  background: #f3f4f6;
+}
+
 /* 页面列表 */
 .pages-list {
   max-height: 240px;
@@ -267,7 +337,8 @@ body {
   gap: 4px;
 }
 
-.page-item-tag {
+.page-item-tag,
+.tag-count {
   background: #fff8d6;
   color: #92600a;
   padding: 1px 7px;
@@ -276,7 +347,8 @@ body {
   font-size: 10px;
 }
 
-.page-item-note {
+.page-item-note,
+.note-count {
   background: #e3f0ff;
   color: #2563a8;
   padding: 1px 7px;
@@ -295,9 +367,11 @@ body {
   display: flex;
 }
 
+.page-item-actions .wa-btn,
 .page-item-actions .btn {
   padding: 3px 8px;
   font-size: 11px;
+  flex: none;
 }
 
 .empty {
@@ -307,7 +381,7 @@ body {
   padding: 20px 16px;
 }
 
-/* 底部 */
+/* 底部 (遗留, popup 不再渲染 .footer, 但保留规则以防回退) */
 .footer {
   padding: 10px 16px;
   background: #f9fafb;
@@ -317,8 +391,13 @@ body {
   border-top: 1px solid #eef0f3;
 }
 
-/* Toast */
-.toast {
+/* ============================================
+   Toast (popup 内)
+   Toast.tsx 渲染 .wa-toast-container + .wa-toast;
+   旧 .toast 规则保留以兼容。
+   ============================================ */
+.toast,
+.wa-toast {
   position: fixed;
   top: 12px;
   left: 50%;
@@ -329,11 +408,67 @@ body {
   border-radius: 16px;
   font-size: 12px;
   z-index: 1000;
-  animation: toast-in 0.2s ease-out;
+  animation: wa-toast-in 0.2s ease-out;
   white-space: nowrap;
 }
 
+.wa-toast-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  pointer-events: none;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding-top: 12px;
+}
+
+.wa-toast-container .wa-toast {
+  position: relative;
+  top: auto;
+  left: auto;
+  transform: none;
+}
+
+@keyframes wa-toast-in {
+  from { opacity: 0; transform: translate(-50%, -8px); }
+  to   { opacity: 1; transform: translate(-50%, 0); }
+}
+
+/* 旧名兼容(toast-in) */
 @keyframes toast-in {
   from { opacity: 0; transform: translate(-50%, -8px); }
   to   { opacity: 1; transform: translate(-50%, 0); }
+}
+
+/* 自定义确认弹窗(替代原生 confirm,后者在扩展 popup 里不可靠) */
+.wa-confirm-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+}
+.wa-confirm-dialog {
+  background: #fff;
+  border-radius: 8px;
+  padding: 16px;
+  max-width: 260px;
+  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.25);
+}
+.wa-confirm-msg {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: #1f2937;
+  line-height: 1.5;
+}
+.wa-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
 }

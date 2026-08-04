@@ -1,0 +1,29 @@
+{
+  "name": "web-annotator",
+  "version": "1.0.0",
+  "description": "网页标注助手 Web Annotator",
+  "type": "module",
+  "scripts": {
+    "dev": "wxt .",
+    "build": "wxt build",
+    "zip": "wxt zip",
+    "test": "vitest",
+    "test:run": "vitest run",
+    "test:e2e": "playwright test",
+    "typecheck": "wxt prepare && tsc --noEmit"
+  },
+  "dependencies": {
+    "@preact/signals": "^2.10.1",
+    "preact": "^10.29.8"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.62.1",
+    "@testing-library/preact": "^3.2.4",
+    "@types/node": "^26.1.2",
+    "jsdom": "^30.0.1",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.10",
+    "web-ext": "^10.5.0",
+    "wxt": "^0.21.3"
+  }
+}

@@ -42,9 +42,17 @@ mark.wa-highlight.wa-flash {
   100% { filter: brightness(1); }
 }
 
+/* 浮层定位容器:fixed,left/top = 浮层左上角(已 clamp 到视口内) */
+.wa-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2147483647;
+}
+
 /* 浮动工具栏 */
 .wa-toolbar {
-  position: absolute;
+  position: relative;
   z-index: 2147483647;
   background: #ffffff;
   border: 1px solid #e1e4ea;
@@ -193,7 +201,7 @@ mark.wa-highlight.wa-flash {
 
 /* 评论气泡（悬停高亮时显示） */
 .wa-bubble {
-  position: absolute;
+  position: relative;
   z-index: 2147483646;
   max-width: 320px;
   background: #1f2937;
@@ -300,7 +308,7 @@ mark.wa-highlight.wa-flash {
 
 /* 高亮上的操作菜单（点击高亮时显示） */
 .wa-context-menu {
-  position: absolute;
+  position: relative;
   z-index: 2147483647;
   background: #fff;
   border: 1px solid #e1e4ea;

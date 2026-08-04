@@ -74,14 +74,18 @@ function setupOverlayPositioning(): void {
     void showCommentEditor.value;
     void showTagSelector.value;
     if (!anchor || !shadowRoot) return;
-    // 从 anchor 取 rect(Range 或 Element 都支持)
     const anchorRect = anchor instanceof Range ? anchor.getBoundingClientRect() : anchor.getBoundingClientRect();
-    const overlayEl = shadowRoot.querySelector('.wa-overlay') as HTMLElement | null;
-    if (overlayEl && anchorRect) {
-      const pos = positionNear(anchorRect, overlayEl, { offsetY: 8, align: 'center' });
-      overlayLeft.value = pos.left;
-      overlayTop.value = pos.top;
-    }
+    if (!anchorRect) return;
+    // 等下一帧布局完成后再测浮层尺寸,否则 firstElementChild 可能还没渲染/布局
+    requestAnimationFrame(() => {
+      const overlayEl = shadowRoot!.querySelector('.wa-overlay') as HTMLElement | null;
+      const floaterEl = overlayEl?.firstElementChild as HTMLElement | null;
+      if (overlayEl && floaterEl) {
+        const pos = positionNear(anchorRect, floaterEl, { offsetY: 8, align: 'center' });
+        overlayLeft.value = pos.left;
+        overlayTop.value = pos.top;
+      }
+    });
   });
 }
 

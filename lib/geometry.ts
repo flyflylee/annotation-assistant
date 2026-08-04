@@ -37,6 +37,7 @@ export function positionNear(
     : anchorRect.left + offsetX;
   let top = anchorRect.bottom + offsetY;
 
+  // clamp:left 是浮层左边界的视口坐标,必须保证浮层整体在视口内
   const maxLeft = vw - elRect.width - margin;
   if (left > maxLeft) left = maxLeft;
   if (left < margin) left = margin;

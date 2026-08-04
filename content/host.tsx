@@ -36,11 +36,15 @@ let hostEl: HTMLElement | null = null;
 const overlayLeft = signal(0);
 const overlayTop = signal(0);
 
-// 当前操作的 annotation(从 store 派生)
+// 新建评论的临时态:未入库前不进 store,保存时才 addAnnotation
+let pendingComment: { ann: Annotation; mark: HTMLElement | null } | null = null;
+
+// 当前操作的 annotation(优先 store,回退 pendingComment——后者未入库但需编辑)
 function getActiveAnnotation(): Annotation | undefined {
   const id = activeAnnotationId.value;
   if (!id) return undefined;
-  return annotationsStore.value.find(a => a.id === id);
+  return annotationsStore.value.find(a => a.id === id)
+    ?? (pendingComment?.ann.id === id ? pendingComment.ann : undefined);
 }
 
 // 初始化 Shadow DOM + 挂载 Preact(幂等)
@@ -178,9 +182,6 @@ export async function handleSelectTag(tag: TagKey): Promise<void> {
 }
 
 // 写评论:基于当前选区创建无标签标注,并打开评论编辑器
-// 新建评论的临时态:未保存前不入库,取消则移除临时下划线
-let pendingComment: { ann: Annotation; mark: HTMLElement | null } | null = null;
-
 export async function handleStartComment(): Promise<void> {
   const range = currentRange.value;
   if (!range) return;

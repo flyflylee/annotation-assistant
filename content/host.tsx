@@ -74,10 +74,11 @@ function setupOverlayPositioning(): void {
     void showCommentEditor.value;
     void showTagSelector.value;
     if (!anchor || !shadowRoot) return;
-    // 浮层在 sidebar 不需要定位(它自己 fixed 全屏)
+    // 从 anchor 取 rect(Range 或 Element 都支持)
+    const anchorRect = anchor instanceof Range ? anchor.getBoundingClientRect() : anchor.getBoundingClientRect();
     const overlayEl = shadowRoot.querySelector('.wa-overlay') as HTMLElement | null;
-    if (overlayEl) {
-      const pos = positionNear(anchor, overlayEl, { offsetY: 8 });
+    if (overlayEl && anchorRect) {
+      const pos = positionNear(anchorRect, overlayEl, { offsetY: 8, align: 'center' });
       overlayLeft.value = pos.left;
       overlayTop.value = pos.top;
     }

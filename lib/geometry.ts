@@ -1,3 +1,13 @@
+// 锚点的几何信息(来自 Range.getBoundingClientRect() 或 Element.getBoundingClientRect())
+export interface AnchorRect {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  bottom: number;
+  right: number;
+}
+
 export interface PositionOptions {
   offsetX?: number;
   offsetY?: number;
@@ -10,13 +20,14 @@ export interface Position {
   top: number;
 }
 
+// 把浮层 el 放在锚点 rect 附近(默认下方居中),自动处理边界和翻转。
+// 视口坐标系(配合 position: fixed 使用,无需加 scrollX/Y)。
 export function positionNear(
-  anchor: Element,
+  anchorRect: AnchorRect,
   el: Element,
   options: PositionOptions = {}
 ): Position {
-  const { offsetX = 8, offsetY = 8, align = 'left', margin = 8 } = options;
-  const anchorRect = anchor.getBoundingClientRect();
+  const { offsetX = 8, offsetY = 8, align = 'center', margin = 8 } = options;
   const elRect = el.getBoundingClientRect();
   const vw = window.innerWidth;
   const vh = window.innerHeight;

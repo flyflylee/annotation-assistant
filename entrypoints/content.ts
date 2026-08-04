@@ -61,11 +61,8 @@ export default defineContentScript({
           return;
         }
         currentRange.value = range;
-        // 设浮层锚点:取选区起始的可见元素,positionNear 据此算工具栏位置
-        const anchorEl = (range.startContainer.nodeType === Node.ELEMENT_NODE
-          ? range.startContainer
-          : range.startContainer.parentElement) as HTMLElement | null;
-        if (anchorEl) activeAnchor.value = anchorEl;
+        // 设浮层锚点:用 Range 本身(精确到选中的文字范围,而非整个父段落)
+        activeAnchor.value = range;
         showToolbar.value = true;
       }, 250); // 防抖 250ms
     });

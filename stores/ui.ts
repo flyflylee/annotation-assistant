@@ -14,8 +14,9 @@ export const activeAnnotationId = signal<string | null>(null);
 // 是否正在编辑评论(屏蔽悬浮/点击)
 export const isEditing = signal(false);
 
-// 当前触发元素(用于定位浮层)
-export const activeAnchor = signal<HTMLElement | null>(null);
+// 当前触发锚点(用于定位浮层)
+// 选区场景存 Range(精确到选中的文字),点高亮场景存 mark 元素
+export const activeAnchor = signal<Range | HTMLElement | null>(null);
 
 // 重置(测试用)
 export function __resetUiStore(): void {

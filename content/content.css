@@ -42,18 +42,21 @@ mark.wa-highlight.wa-flash {
   100% { filter: brightness(1); }
 }
 
-/* 浮层容器(工具栏/气泡/菜单/编辑器/标签选择器的统一定位父)
-   #wa-host 是零尺寸锚点,浮层靠 .wa-overlay 的 fixed + left/top 跟随选区 */
+/* 浮层定位点(零尺寸,位置 = 选区下方居中的坐标点)
+   各浮层用 transform: translateX(-50%) 相对此点水平居中 */
 .wa-overlay {
   position: fixed;
   top: 0;
   left: 0;
+  width: 0;
+  height: 0;
   z-index: 2147483647;
 }
 
 /* 浮动工具栏 */
 .wa-toolbar {
-  position: relative;
+  position: absolute;
+  transform: translateX(-50%);
   z-index: 2147483647;
   background: #ffffff;
   border: 1px solid #e1e4ea;
@@ -203,6 +206,7 @@ mark.wa-highlight.wa-flash {
 /* 评论气泡（悬停高亮时显示） */
 .wa-bubble {
   position: absolute;
+  transform: translateX(-50%);
   z-index: 2147483646;
   max-width: 320px;
   background: #1f2937;
@@ -310,6 +314,7 @@ mark.wa-highlight.wa-flash {
 /* 高亮上的操作菜单（点击高亮时显示） */
 .wa-context-menu {
   position: absolute;
+  transform: translateX(-50%);
   z-index: 2147483647;
   background: #fff;
   border: 1px solid #e1e4ea;

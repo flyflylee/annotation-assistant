@@ -42,9 +42,18 @@ mark.wa-highlight.wa-flash {
   100% { filter: brightness(1); }
 }
 
+/* 浮层容器(工具栏/气泡/菜单/编辑器/标签选择器的统一定位父)
+   #wa-host 是零尺寸锚点,浮层靠 .wa-overlay 的 fixed + left/top 跟随选区 */
+.wa-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2147483647;
+}
+
 /* 浮动工具栏 */
 .wa-toolbar {
-  position: absolute;
+  position: relative;
   z-index: 2147483647;
   background: #ffffff;
   border: 1px solid #e1e4ea;

@@ -17,7 +17,7 @@ import {
   annotations as annotationsStore,
   currentRange,
 } from '../stores/annotations';
-import { showToolbar, showSidebar, showBubble, showContextMenu } from '../stores/ui';
+import { showToolbar, showSidebar, showBubble, showContextMenu, activeAnchor } from '../stores/ui';
 import { showToast } from '../components/ui/Toast';
 
 export default defineContentScript({
@@ -61,6 +61,11 @@ export default defineContentScript({
           return;
         }
         currentRange.value = range;
+        // 设浮层锚点:取选区起始的可见元素,positionNear 据此算工具栏位置
+        const anchorEl = (range.startContainer.nodeType === Node.ELEMENT_NODE
+          ? range.startContainer
+          : range.startContainer.parentElement) as HTMLElement | null;
+        if (anchorEl) activeAnchor.value = anchorEl;
         showToolbar.value = true;
       }, 250); // 防抖 250ms
     });

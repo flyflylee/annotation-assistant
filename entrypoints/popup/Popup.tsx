@@ -40,8 +40,8 @@ export function Popup() {
     setPages(pageRes?.pages || []);
   }
 
-  async function handleExport(which: 'page' | 'all') {
-    const url = which === 'page' ? tab?.url : undefined;
+  async function handleExport(which: 'page' | 'all', explicitUrl?: string) {
+    const url = which === 'page' ? (explicitUrl ?? tab?.url) : undefined;
     const res = await browser.runtime.sendMessage({
       action: which === 'page' ? 'exportPage' : 'exportAll',
       url, format,
@@ -141,6 +141,8 @@ export function Popup() {
                 </span>
               </div>
               <div class="page-item-actions">
+                <Button onClick={(e) => { e.stopPropagation(); openPage(p.url); }}>跳转</Button>
+                <Button onClick={(e) => { e.stopPropagation(); void handleExport('page', p.url); }}>导出</Button>
                 <Button variant="danger" onClick={(e) => { e.stopPropagation(); handleClearPage(p.url); }}>删除</Button>
               </div>
             </div>

@@ -10,15 +10,32 @@
  *     clearAllOnPage / ping)
  * ============================================================ */
 import { browser } from 'wxt/browser';
-import { mountHost, handleSelectTag } from '../content/host';
+import { mountHost, handleSelectTag, handleEditComment } from '../content/host';
 import { restoreAnnotation, flashHighlight } from '../content/highlight-dom';
 import {
-  loadAnnotations,
   annotations as annotationsStore,
+  loadAnnotations,
   currentRange,
 } from '../stores/annotations';
-import { showToolbar, showSidebar, showBubble, showContextMenu, activeAnchor } from '../stores/ui';
+import {
+  showToolbar, showSidebar, showBubble, showContextMenu,
+  activeAnchor, activeAnnotationId, isEditing,
+  cancelHideBubble, scheduleHideBubble,
+} from '../stores/ui';
 import { showToast } from '../components/ui/Toast';
+
+// 根据 mark 元素查 store 里的 annotation(事件委托用)
+function getAnnotationFromMark(mark: Element) {
+  const id = mark.getAttribute('data-id');
+  if (!id) return null;
+  return annotationsStore.value.find(a => a.id === id) ?? null;
+}
+
+// 找到事件 target 所在的 mark.wa-highlight(可能在子节点)
+function getMarkFromTarget(target: EventTarget | null): Element | null {
+  if (!(target instanceof Element)) return null;
+  return target.closest('mark.wa-highlight');
+}
 
 export default defineContentScript({
   matches: ['<all_urls>'],
@@ -79,6 +96,57 @@ export default defineContentScript({
       },
       { passive: true },
     );
+
+    // 高亮事件委托(light DOM 的 mark,一个监听器覆盖所有高亮含动态还原的)
+    // 旧版在每个 mark 上绑 mouseenter/mouseleave/click,还原后还要补绑;
+    // 事件委托只需一个监听器,自动覆盖所有 mark。
+    document.addEventListener('mouseover', (e) => {
+      if (isEditing.value) return;
+      const mark = getMarkFromTarget(e.target);
+      if (!mark) return;
+      const ann = getAnnotationFromMark(mark);
+      if (!ann) return;
+      cancelHideBubble();
+      activeAnnotationId.value = ann.id;
+      activeAnchor.value = mark as HTMLElement;
+      showBubble.value = true;
+    });
+
+    document.addEventListener('mouseout', (e) => {
+      if (isEditing.value) return;
+      const mark = getMarkFromTarget(e.target);
+      if (!mark) return;
+      scheduleHideBubble(300);
+    });
+
+    document.addEventListener('click', (e) => {
+      if (isEditing.value) return;
+      const mark = getMarkFromTarget(e.target);
+      if (!mark) return;
+      const ann = getAnnotationFromMark(mark);
+      if (!ann) return;
+      e.preventDefault();
+      e.stopPropagation();
+      // 点击高亮:显示操作菜单
+      showBubble.value = false;
+      activeAnnotationId.value = ann.id;
+      activeAnchor.value = mark as HTMLElement;
+      showContextMenu.value = true;
+    });
+
+    // 浮层外部点击关闭(点在 #wa-host 容器外的 light DOM 就关闭各浮层)
+    // 注:Shadow DOM 内的点击不会冒泡到 document 的 composedPath 外,
+    // 用 composedPath 判断是否落在 host 内。
+    document.addEventListener('mousedown', (e) => {
+      const path = e.composedPath();
+      const inHost = path.some(el => el === document.getElementById('wa-host'));
+      if (inHost) return;  // 点在浮层内,不关闭
+      // 点在高亮 mark 上也不关闭(那是交互入口,由 click 处理)
+      if (getMarkFromTarget(e.target)) return;
+      if (showToolbar.value) showToolbar.value = false;
+      if (showBubble.value) showBubble.value = false;
+      if (showContextMenu.value) showContextMenu.value = false;
+    }, true);
 
     // 消息监听(background / popup → content)
     // 注: 所有响应均为同步 sendResponse,无需 return true

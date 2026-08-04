@@ -15,8 +15,18 @@ export const activeAnnotationId = signal<string | null>(null);
 export const isEditing = signal(false);
 
 // 当前触发锚点(用于定位浮层)
-// 选区场景存 Range(精确到选中的文字),点高亮场景存 mark 元素
+// 选区场景存 Range(精确到选中的文字范围),点高亮场景存 mark 元素
 export const activeAnchor = signal<Range | HTMLElement | null>(null);
+
+// 气泡延迟隐藏定时器(事件委托和 Bubble 组件共享,鼠标移入气泡时取消)
+let bubbleHideTimer: ReturnType<typeof setTimeout> | null = null;
+export function cancelHideBubble(): void {
+  if (bubbleHideTimer) { clearTimeout(bubbleHideTimer); bubbleHideTimer = null; }
+}
+export function scheduleHideBubble(delay = 300): void {
+  cancelHideBubble();
+  bubbleHideTimer = setTimeout(() => { showBubble.value = false; bubbleHideTimer = null; }, delay);
+}
 
 // 重置(测试用)
 export function __resetUiStore(): void {

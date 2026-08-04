@@ -1,6 +1,7 @@
 import type { Annotation } from '../lib/types';
 import { formatTime } from '../lib/markdown';
 import { TagBadge } from './ui/TagBadge';
+import { cancelHideBubble, scheduleHideBubble } from '../stores/ui';
 
 interface BubbleProps {
   annotation: Annotation;
@@ -9,7 +10,13 @@ interface BubbleProps {
 
 export function Bubble({ annotation, onEdit }: BubbleProps) {
   return (
-    <div class="wa-bubble" role="dialog" aria-label="标注详情">
+    <div
+      class="wa-bubble"
+      role="dialog"
+      aria-label="标注详情"
+      onMouseEnter={cancelHideBubble}
+      onMouseLeave={() => scheduleHideBubble(300)}
+    >
       <TagBadge tag={annotation.tag} />
       {annotation.note ? (
         <div class="wa-bubble-note">{annotation.note}</div>

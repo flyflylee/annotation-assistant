@@ -178,6 +178,9 @@ export async function handleSelectTag(tag: TagKey): Promise<void> {
 }
 
 // 写评论:基于当前选区创建无标签标注,并打开评论编辑器
+// 新建评论的临时态:未保存前不入库,取消则移除临时下划线
+let pendingComment: { ann: Annotation; mark: HTMLElement | null } | null = null;
+
 export async function handleStartComment(): Promise<void> {
   const range = currentRange.value;
   if (!range) return;
@@ -198,8 +201,9 @@ export async function handleStartComment(): Promise<void> {
     },
   });
 
+  // 先只画下划线,不入库;保存时才 addAnnotation
   const mark = applyHighlightToRange(range, ann);
-  await addAnnotation(ann);
+  pendingComment = { ann, mark };
   window.getSelection()?.removeAllRanges();
   currentRange.value = null;
   showToolbar.value = false;
@@ -210,16 +214,28 @@ export async function handleStartComment(): Promise<void> {
   isEditing.value = true;
 }
 
-// 保存评论
+// 保存评论(新建则入库,编辑则更新)
 export async function handleSaveComment(ann: Annotation, note: string): Promise<void> {
-  await patchAnnotation(ann.id, { note });
+  if (pendingComment && pendingComment.ann.id === ann.id) {
+    // 新建:首次入库
+    const toSave = { ...ann, note };
+    await addAnnotation(toSave);
+    pendingComment = null;
+  } else {
+    // 编辑已有
+    await patchAnnotation(ann.id, { note });
+  }
   showCommentEditor.value = false;
   isEditing.value = false;
   showToast('评论已保存');
 }
 
-// 取消评论(关闭编辑器,不删除)
+// 取消评论:新建则移除临时下划线(未入库故无需删 store);编辑则无副作用
 export function handleCancelComment(): void {
+  if (pendingComment && pendingComment.mark) {
+    removeMark(pendingComment.mark);
+    pendingComment = null;
+  }
   showCommentEditor.value = false;
   isEditing.value = false;
 }
@@ -283,9 +299,15 @@ export async function handleRemoveNote(ann: Annotation): Promise<void> {
 
 // 删除整条标注(mark 解包 + store 移除)
 export async function handleDeleteAnnotation(ann: Annotation): Promise<void> {
-  const mark = document.querySelector(`mark.wa-highlight[data-id="${ann.id}"]`) as HTMLElement | null;
-  if (mark) removeMark(mark);
-  await removeAnnotation(ann.id);
+  // pending(新建未入库)态:只移除临时 mark,不删 store
+  if (pendingComment && pendingComment.ann.id === ann.id) {
+    if (pendingComment.mark) removeMark(pendingComment.mark);
+    pendingComment = null;
+  } else {
+    const mark = document.querySelector(`mark.wa-highlight[data-id="${ann.id}"]`) as HTMLElement | null;
+    if (mark) removeMark(mark);
+    await removeAnnotation(ann.id);
+  }
   showContextMenu.value = false;
   showCommentEditor.value = false;
   showTagSelector.value = false;

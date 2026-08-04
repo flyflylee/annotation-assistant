@@ -56,10 +56,20 @@ export function mountHost(): void {
   document.body.appendChild(hostEl);
   shadowRoot = hostEl.attachShadow({ mode: 'open' });
 
-  // 注入样式:reset → tokens → content
+  // 注入样式到 Shadow DOM(reset + tokens + 浮层 UI 样式)
   const style = document.createElement('style');
   style.textContent = resetCss + '\n' + tokensCss + '\n' + contentCss;
   shadowRoot.appendChild(style);
+
+  // contentCss 里 mark.wa-highlight 相关样式也要注入 light DOM(document.head),
+  // 因为 <mark> 高亮元素在宿主页(light DOM),Shadow DOM 样式不穿透到外部。
+  // 不注入的话 mark 会用浏览器默认 <mark> 样式(纯黄背景、无下划线)。
+  const lightStyle = document.createElement('style');
+  lightStyle.id = 'wa-light-styles';
+  if (!document.getElementById('wa-light-styles')) {
+    lightStyle.textContent = contentCss;
+    document.head.appendChild(lightStyle);
+  }
 
   // 挂载 Preact 树
   render(<App />, shadowRoot);

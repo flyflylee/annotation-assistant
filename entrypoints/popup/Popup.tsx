@@ -17,6 +17,11 @@ export function Popup() {
   const [noteCount, setNoteCount] = useState(0);
   const [pages, setPages] = useState<PageInfo[]>([]);
   const [format, setFormat] = useState<'markdown' | 'json'>('markdown');
+  // 自定义确认弹窗(扩展 popup 里原生 confirm() 不可靠,会卡死)
+  const [confirmState, setConfirmState] = useState<{ msg: string; onYes: () => void } | null>(null);
+  function askConfirm(msg: string, onYes: () => void) {
+    setConfirmState({ msg, onYes });
+  }
 
   useEffect(() => {
     void init();
@@ -59,20 +64,22 @@ export function Popup() {
   }
 
   async function handleClearAll() {
-    if (!confirm('确定清空所有标注？此操作不可恢复。')) return;
-    await browser.runtime.sendMessage({ action: 'clearAll' });
-    if (tab?.id) {
-      try { await browser.tabs.sendMessage(tab.id, { action: 'clearAllOnPage' }); } catch {}
-    }
-    showToast('已清空所有标注');
-    setTimeout(() => location.reload(), 800);
+    askConfirm('确定清空所有标注？此操作不可恢复。', async () => {
+      await browser.runtime.sendMessage({ action: 'clearAll' });
+      if (tab?.id) {
+        try { await browser.tabs.sendMessage(tab.id, { action: 'clearAllOnPage' }); } catch {}
+      }
+      showToast('已清空所有标注');
+      setTimeout(() => location.reload(), 800);
+    });
   }
 
   async function handleClearPage(url: string) {
-    if (!confirm('确定删除该页面的所有标注？')) return;
-    await browser.runtime.sendMessage({ action: 'clearPage', url });
-    setPages(pages.filter(p => p.url !== url));
-    showToast('已删除');
+    askConfirm('确定删除该页面的所有标注？', async () => {
+      await browser.runtime.sendMessage({ action: 'clearPage', url });
+      setPages(pages.filter(p => p.url !== url));
+      showToast('已删除');
+    });
   }
 
   async function openSidebar() {
@@ -155,6 +162,18 @@ export function Popup() {
       </section>
 
       <ToastContainer />
+
+      {confirmState && (
+        <div class="wa-confirm-mask">
+          <div class="wa-confirm-dialog" role="alertdialog" aria-label="确认操作">
+            <p class="wa-confirm-msg">{confirmState.msg}</p>
+            <div class="wa-confirm-actions">
+              <Button onClick={() => setConfirmState(null)}>取消</Button>
+              <Button variant="danger" onClick={() => { confirmState.onYes(); setConfirmState(null); }}>确认</Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

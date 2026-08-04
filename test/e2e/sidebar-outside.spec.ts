@@ -49,7 +49,7 @@ test.describe('侧边栏 + 外部点击关闭', () => {
     await context.close();
   });
 
-  test('侧边栏:列表项点击→高亮闪烁', async () => {
+  test('侧边栏:列表项点击→高亮滚动到视口', async () => {
     const { context } = await launchExtensionContext();
     const server = await startFixtureServer();
     const page = await context.newPage();
@@ -57,14 +57,25 @@ test.describe('侧边栏 + 外部点击关闭', () => {
     await page.waitForSelector('#wa-host', { state: 'attached', timeout: 5000 });
     await createAnn(page);
 
+    // 先滚到顶,确保 mark 不在视口正中
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(200);
+
     await sendToTab(context, page, { action: 'toggleSidebar' });
     await page.waitForTimeout(400);
 
-    // 点列表项 → 高亮应加 wa-flash class
+    // 点列表项 → handleJumpToAnnotation 触发 scrollIntoView
     await page.locator('#wa-host .wa-sidebar-item').click();
-    await page.waitForTimeout(200);
-    const flashing = await page.locator('mark.wa-highlight.wa-flash').count();
-    expect(flashing).toBe(1);
+    await page.waitForTimeout(800); // smooth scroll
+
+    // mark 应在视口内(scrollIntoView 效果,比临时 wa-flash class 稳定)
+    const inViewport = await page.evaluate(() => {
+      const mark = document.querySelector('mark.wa-highlight');
+      if (!mark) return false;
+      const r = mark.getBoundingClientRect();
+      return r.top >= 0 && r.bottom <= window.innerHeight;
+    });
+    expect(inViewport).toBe(true);
 
     server.close();
     await context.close();

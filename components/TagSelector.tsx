@@ -13,6 +13,7 @@ export function TagSelector({ currentTag, onSelect, onRemove }: TagSelectorProps
         <button
           key={key}
           class="wa-menu-item wa-tag-option"
+          data-tag={key}
           role="menuitem"
           onMouseDown={(e) => e.preventDefault()}
           onClick={(e) => { e.stopPropagation(); onSelect(key); }}
